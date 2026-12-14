@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
+import SearchBar from "./components/SearchBar";
 import Todo from "./components/Todo";
 import { nanoid } from "nanoid";
 
@@ -23,6 +24,7 @@ const FILTER_NAMES = Object.keys(FILTER_MAP);
 function App(props) {
   const [tasks, setTasks] = useState(props.tasks);
   const [filter, setFilter] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   function toggleTaskCompleted(id) {
     const updatedTasks = tasks.map((task) => {
@@ -55,8 +57,14 @@ function App(props) {
     setTasks(editedTaskList);
   }
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const taskList = tasks
     ?.filter(FILTER_MAP[filter])
+    .filter(
+      (task) =>
+        !normalizedQuery || task.name.toLowerCase().includes(normalizedQuery)
+    )
     .map((task) => (
       <Todo
         id={task.id}
@@ -99,17 +107,24 @@ function App(props) {
     <div className="todoapp stack-large">
       <h1>TodoMatic</h1>
       <Form addTask={addTask} />
+      <SearchBar query={searchQuery} onQueryChange={setSearchQuery} />
       <div className="filters btn-group stack-exception">{filterList}</div>
       <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
         {headingText}
       </h2>
-      <ul
-        aria-labelledby="list-heading"
-        className="todo-list stack-large stack-exception"
-        role="list"
-      >
-        {taskList}
-      </ul>
+      {taskList.length === 0 && normalizedQuery ? (
+        <p className="empty-state">
+          No tasks match &ldquo;{searchQuery.trim()}&rdquo;.
+        </p>
+      ) : (
+        <ul
+          aria-labelledby="list-heading"
+          className="todo-list stack-large stack-exception"
+          role="list"
+        >
+          {taskList}
+        </ul>
+      )}
     </div>
   );
 }
