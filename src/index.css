@@ -294,3 +294,13 @@ body {
   opacity: 1;
 }
 /* End checkbox styles */
+
+
+/* Bulk action styles */
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.bulk-actions {
+  margin-top: 1.2rem;
+}
