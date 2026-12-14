@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_PRIORITY, PRIORITY_LABELS } from "../utils/priorities";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -9,8 +10,10 @@ function usePrevious(value) {
 }
 
 function Todo(props) {
+  const currentPriority = props.priority || DEFAULT_PRIORITY;
   const [isEditing, setEditing] = useState(false);
   const [newName, setNewName] = useState("");
+  const [newPriority, setNewPriority] = useState(currentPriority);
 
   const editFieldRef = useRef(null);
   const editButtonRef = useRef(null);
@@ -21,12 +24,9 @@ function Todo(props) {
     setNewName(event.target.value);
   }
 
-  // NOTE: As written, this function has a bug: it doesn't prevent the user
-  // from submitting an empty form. This is left as an exercise for developers
-  // working through MDN's React tutorial.
   function handleSubmit(event) {
     event.preventDefault();
-    props.editTask(props.id, newName);
+    props.editTask(props.id, newName || props.name, newPriority);
     setNewName("");
     setEditing(false);
   }
@@ -46,6 +46,23 @@ function Todo(props) {
           ref={editFieldRef}
         />
       </div>
+      <div className="priority-field">
+        <label htmlFor={`${props.id}-priority`} className="priority-label">
+          Priority for {props.name}
+        </label>
+        <select
+          id={`${props.id}-priority`}
+          className="priority-select"
+          value={newPriority}
+          onChange={(event) => setNewPriority(event.target.value)}
+        >
+          {Object.entries(PRIORITY_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="btn-group">
         <button
           type="button"
@@ -64,22 +81,32 @@ function Todo(props) {
 
   const viewTemplate = (
     <div className="stack-small">
-      <div className="c-cb">
-        <input
-          id={props.id}
-          type="checkbox"
-          defaultChecked={props.completed}
-          onChange={() => props.toggleTaskCompleted(props.id)}
-        />
-        <label className="todo-label" htmlFor={props.id}>
-          {props.name}
-        </label>
+      <div className="todo-header">
+        <div className="c-cb">
+          <input
+            id={props.id}
+            type="checkbox"
+            defaultChecked={props.completed}
+            onChange={() => props.toggleTaskCompleted(props.id)}
+          />
+          <label className="todo-label" htmlFor={props.id}>
+            {props.name}
+          </label>
+        </div>
+        <span
+          className={`priority-badge priority-badge--${currentPriority}`}
+          data-priority={currentPriority}
+        >
+          {PRIORITY_LABELS[currentPriority]}
+        </span>
       </div>
       <div className="btn-group">
         <button
           type="button"
           className="btn"
           onClick={() => {
+            setNewName(props.name);
+            setNewPriority(currentPriority);
             setEditing(true);
           }}
           ref={editButtonRef}>

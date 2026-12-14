@@ -3,6 +3,11 @@ import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
 import Todo from "./components/Todo";
 import { nanoid } from "nanoid";
+import {
+  DEFAULT_PRIORITY,
+  getTaskPriority,
+  sortTasksByPriority,
+} from "./utils/priorities";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -23,6 +28,7 @@ const FILTER_NAMES = Object.keys(FILTER_MAP);
 function App(props) {
   const [tasks, setTasks] = useState(props.tasks);
   const [filter, setFilter] = useState("All");
+  const [sortByPriority, setSortByPriority] = useState(false);
 
   function toggleTaskCompleted(id) {
     const updatedTasks = tasks.map((task) => {
@@ -42,12 +48,16 @@ function App(props) {
     setTasks(remainingTasks);
   }
 
-  function editTask(id, newName) {
+  function editTask(id, newName, newPriority) {
     const editedTaskList = tasks.map((task) => {
       // if this task has the same ID as the edited task
       if (id === task.id) {
-        // Copy the task and update its name
-        return { ...task, name: newName };
+        // Copy the task and update its name and priority
+        return {
+          ...task,
+          name: newName,
+          priority: newPriority ?? getTaskPriority(task),
+        };
       }
       // Return the original task if it's not the edited task
       return task;
@@ -55,19 +65,23 @@ function App(props) {
     setTasks(editedTaskList);
   }
 
-  const taskList = tasks
-    ?.filter(FILTER_MAP[filter])
-    .map((task) => (
-      <Todo
-        id={task.id}
-        name={task.name}
-        completed={task.completed}
-        key={task.id}
-        toggleTaskCompleted={toggleTaskCompleted}
-        deleteTask={deleteTask}
-        editTask={editTask}
-      />
-    ));
+  const filteredTasks = tasks?.filter(FILTER_MAP[filter]) ?? [];
+  const visibleTasks = sortByPriority
+    ? sortTasksByPriority(filteredTasks)
+    : filteredTasks;
+
+  const taskList = visibleTasks.map((task) => (
+    <Todo
+      id={task.id}
+      name={task.name}
+      completed={task.completed}
+      priority={getTaskPriority(task)}
+      key={task.id}
+      toggleTaskCompleted={toggleTaskCompleted}
+      deleteTask={deleteTask}
+      editTask={editTask}
+    />
+  ));
 
   const filterList = FILTER_NAMES.map((name) => (
     <FilterButton
@@ -78,8 +92,13 @@ function App(props) {
     />
   ));
 
-  function addTask(name) {
-    const newTask = { id: "todo-" + nanoid(), name: name, completed: false };
+  function addTask(name, priority = DEFAULT_PRIORITY) {
+    const newTask = {
+      id: "todo-" + nanoid(),
+      name: name,
+      completed: false,
+      priority,
+    };
     setTasks([...tasks, newTask]);
   }
 
@@ -100,6 +119,16 @@ function App(props) {
       <h1>TodoMatic</h1>
       <Form addTask={addTask} />
       <div className="filters btn-group stack-exception">{filterList}</div>
+      <div className="sort-controls stack-exception">
+        <button
+          type="button"
+          className="btn toggle-btn"
+          aria-pressed={sortByPriority}
+          onClick={() => setSortByPriority((prev) => !prev)}
+        >
+          Sort by priority
+        </button>
+      </div>
       <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
         {headingText}
       </h2>

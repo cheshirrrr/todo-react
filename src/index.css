@@ -294,3 +294,45 @@ body {
   opacity: 1;
 }
 /* End checkbox styles */
+
+
+/* Priority styles */
+.priority-field {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.priority-select {
+  border: 2px solid #565656;
+  padding: 0.6rem 1rem;
+}
+.sort-controls {
+  display: flex;
+  justify-content: flex-end;
+}
+.todo-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.priority-badge {
+  border-radius: 0.4rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 0.3rem 0.8rem;
+  text-transform: uppercase;
+}
+.priority-badge--high {
+  background-color: #fde8e8;
+  color: #b91c1c;
+}
+.priority-badge--medium {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+.priority-badge--low {
+  background-color: #dcfce7;
+  color: #166534;
+}
