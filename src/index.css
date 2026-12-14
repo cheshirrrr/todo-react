@@ -294,3 +294,24 @@ body {
   opacity: 1;
 }
 /* End checkbox styles */
+
+
+/* Search bar styles */
+.search-bar {
+  display: flex;
+  gap: 0.8rem;
+}
+.search-input {
+  border: 2px solid #565656;
+  flex: 1;
+  padding: 0.8rem 1.2rem;
+}
+.search-clear {
+  flex: 0 0 auto;
+}
+.empty-state {
+  color: #6b6b6b;
+  font-style: italic;
+  text-align: center;
+  padding: 1.6rem 0;
+}
