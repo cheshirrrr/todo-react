@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
+import ProgressBar from "./components/ProgressBar";
 import Todo from "./components/Todo";
 import { nanoid } from "nanoid";
 
@@ -73,6 +74,7 @@ function App(props) {
     <FilterButton
       key={name}
       name={name}
+      count={tasks.filter(FILTER_MAP[name]).length}
       isPressed={name === filter}
       setFilter={setFilter}
     />
@@ -83,6 +85,7 @@ function App(props) {
     setTasks([...tasks, newTask]);
   }
 
+  const completedCount = tasks.filter((task) => task.completed).length;
   const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
   const headingText = `${taskList.length} ${tasksNoun} remaining`;
 
@@ -99,6 +102,7 @@ function App(props) {
     <div className="todoapp stack-large">
       <h1>TodoMatic</h1>
       <Form addTask={addTask} />
+      <ProgressBar completed={completedCount} total={tasks.length} />
       <div className="filters btn-group stack-exception">{filterList}</div>
       <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
         {headingText}
