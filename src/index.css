@@ -294,3 +294,28 @@ body {
   opacity: 1;
 }
 /* End checkbox styles */
+
+
+/* Progress bar and filter count styles */
+.progress-summary {
+  display: flex;
+  font-size: 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+.progress-track {
+  background-color: #e5e7eb;
+  border-radius: 0.6rem;
+  height: 1.2rem;
+  overflow: hidden;
+  width: 100%;
+}
+.progress-fill {
+  background-color: #228bec;
+  height: 100%;
+  transition: width 0.2s ease;
+}
+.filter-count {
+  font-size: 0.9em;
+  opacity: 0.8;
+}

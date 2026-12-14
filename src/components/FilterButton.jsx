@@ -8,6 +8,9 @@ function FilterButton(props) {
     >
       <span className="visually-hidden">Show </span>
       <span>{props.name}</span>
+      {typeof props.count === "number" && (
+        <span className="filter-count"> ({props.count})</span>
+      )}
       <span className="visually-hidden"> tasks</span>
     </button>
   );
