@@ -55,6 +55,8 @@ function App(props) {
     setTasks(editedTaskList);
   }
 
+  const existingNames = tasks.map((task) => task.name);
+
   const taskList = tasks
     ?.filter(FILTER_MAP[filter])
     .map((task) => (
@@ -63,6 +65,7 @@ function App(props) {
         name={task.name}
         completed={task.completed}
         key={task.id}
+        existingNames={existingNames}
         toggleTaskCompleted={toggleTaskCompleted}
         deleteTask={deleteTask}
         editTask={editTask}
@@ -98,7 +101,7 @@ function App(props) {
   return (
     <div className="todoapp stack-large">
       <h1>TodoMatic</h1>
-      <Form addTask={addTask} />
+      <Form addTask={addTask} existingNames={existingNames} />
       <div className="filters btn-group stack-exception">{filterList}</div>
       <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
         {headingText}
