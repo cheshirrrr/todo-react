@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
+import BulkActions from "./components/BulkActions";
 import Todo from "./components/Todo";
 import { nanoid } from "nanoid";
 
@@ -40,6 +41,15 @@ function App(props) {
   function deleteTask(id) {
     const remainingTasks = tasks.filter((task) => id !== task.id);
     setTasks(remainingTasks);
+  }
+
+  function toggleAllCompleted() {
+    const allCompleted = tasks.length > 0 && tasks.every((task) => task.completed);
+    setTasks(tasks.map((task) => ({ ...task, completed: !allCompleted })));
+  }
+
+  function clearCompleted() {
+    setTasks(tasks.filter((task) => !task.completed));
   }
 
   function editTask(id, newName) {
@@ -83,6 +93,7 @@ function App(props) {
     setTasks([...tasks, newTask]);
   }
 
+  const completedCount = tasks.filter((task) => task.completed).length;
   const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
   const headingText = `${taskList.length} ${tasksNoun} remaining`;
 
@@ -100,6 +111,12 @@ function App(props) {
       <h1>TodoMatic</h1>
       <Form addTask={addTask} />
       <div className="filters btn-group stack-exception">{filterList}</div>
+      <BulkActions
+        totalCount={tasks.length}
+        completedCount={completedCount}
+        onToggleAll={toggleAllCompleted}
+        onClearCompleted={clearCompleted}
+      />
       <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
         {headingText}
       </h2>
