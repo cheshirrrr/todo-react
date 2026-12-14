@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { validateTaskName } from "../utils/validateTaskName";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -11,6 +12,7 @@ function usePrevious(value) {
 function Todo(props) {
   const [isEditing, setEditing] = useState(false);
   const [newName, setNewName] = useState("");
+  const [error, setError] = useState(null);
 
   const editFieldRef = useRef(null);
   const editButtonRef = useRef(null);
@@ -19,38 +21,60 @@ function Todo(props) {
 
   function handleChange(event) {
     setNewName(event.target.value);
+    if (error) {
+      setError(null);
+    }
   }
 
-  // NOTE: As written, this function has a bug: it doesn't prevent the user
-  // from submitting an empty form. This is left as an exercise for developers
-  // working through MDN's React tutorial.
   function handleSubmit(event) {
     event.preventDefault();
-    props.editTask(props.id, newName);
+    const validationError = validateTaskName(
+      newName,
+      props.existingNames,
+      props.name
+    );
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    props.editTask(props.id, newName.trim());
     setNewName("");
+    setError(null);
     setEditing(false);
   }
 
+  const errorId = `${props.id}-error`;
+
   const editingTemplate = (
-    <form className="stack-small" onSubmit={handleSubmit}>
+    <form className="stack-small" onSubmit={handleSubmit} noValidate>
       <div className="form-group">
         <label className="todo-label" htmlFor={props.id}>
           New name for {props.name}
         </label>
         <input
           id={props.id}
-          className="todo-text"
+          className={`todo-text${error ? " input-error" : ""}`}
           type="text"
           value={newName}
           onChange={handleChange}
           ref={editFieldRef}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
         />
+        {error && (
+          <p id={errorId} className="error-message" role="alert">
+            {error}
+          </p>
+        )}
       </div>
       <div className="btn-group">
         <button
           type="button"
           className="btn todo-cancel"
-          onClick={() => setEditing(false)}>
+          onClick={() => {
+            setError(null);
+            setEditing(false);
+          }}>
           Cancel
           <span className="visually-hidden">renaming {props.name}</span>
         </button>
@@ -80,6 +104,8 @@ function Todo(props) {
           type="button"
           className="btn"
           onClick={() => {
+            setNewName(props.name);
+            setError(null);
             setEditing(true);
           }}
           ref={editButtonRef}>

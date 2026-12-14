@@ -294,3 +294,15 @@ body {
   opacity: 1;
 }
 /* End checkbox styles */
+
+
+/* Validation styles */
+.input-error {
+  border-color: #ca3c3c;
+}
+.error-message {
+  color: #ca3c3c;
+  font-size: 1.5rem;
+  margin-top: 0.4rem;
+  margin-bottom: 1rem;
+}
